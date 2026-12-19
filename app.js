@@ -73,7 +73,7 @@ function applyTheme(preference, save = true) {
 
   document.documentElement.dataset.theme = effectiveTheme;
   document.documentElement.style.colorScheme = effectiveTheme;
-  $("#theme-color").content = effectiveTheme === "dark" ? "#111318" : "#eef1f5";
+  $("#theme-color").content = effectiveTheme === "dark" ? "#141c1a" : "#f4f5f1";
 
   $$('input[name="theme"]').forEach((input) => {
     input.checked = input.value === themePreference;
@@ -115,6 +115,7 @@ function shuffle(items) {
 
 function showView(id) {
   $$(".view").forEach((view) => view.classList.toggle("active", view.id === id));
+  $("#page-title").textContent = id === "quiz-view" ? "Study session" : id === "result-view" ? "Session results" : "Study dashboard";
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -142,7 +143,11 @@ function renderLibrarySummary() {
 
 function setMode(nextMode) {
   mode = nextMode;
-  $$("#mode-options button").forEach((button) => button.classList.toggle("selected", button.dataset.value === mode));
+  $$("#mode-options button").forEach((button) => {
+    const selected = button.dataset.value === mode;
+    button.classList.toggle("selected", selected);
+    button.setAttribute("aria-pressed", selected);
+  });
   const isInfinite = mode === "infinite";
   const isCategory = mode === "category";
   $("#question-count-group").style.display = isInfinite ? "none" : "";
@@ -161,6 +166,7 @@ function setCategoryPractice(category) {
   $("#category").value = category;
   $$("#category-mode-options button").forEach((button) => {
     button.classList.toggle("selected", button.dataset.category === category);
+    button.setAttribute("aria-pressed", button.dataset.category === category);
   });
 }
 
@@ -342,7 +348,7 @@ function renderWordList() {
       <span class="german">${escapeHtml(word.german)}</span>
       <span class="english">${escapeHtml(word.english)}</span>
       <span class="category">${word.custom ? "custom · " : ""}${word.category}</span>
-      <button class="toggle ${word.active ? "on" : ""}" data-action="toggle" type="button" aria-label="${word.active ? "Disable" : "Enable"} ${escapeHtml(word.german)}"></button>
+      <button class="toggle ${word.active ? "on" : ""}" data-action="toggle" type="button" aria-pressed="${word.active}" aria-label="${word.active ? "Disable" : "Enable"} ${escapeHtml(word.german)}"></button>
       <button class="delete-word" data-action="delete" type="button" aria-label="Delete ${escapeHtml(word.german)}">${word.custom ? "×" : ""}</button>
     </div>`).join("") : '<p class="empty-list-message">No words found for this filter.</p>';
 }
@@ -445,7 +451,12 @@ $("#disable-all").addEventListener("click", () => {
   saveWords(); renderWordList();
 });
 $("#reset-words").addEventListener("click", () => {
-  if (!confirm("Reset the library and remove all custom words?")) return;
+  $("#reset-dialog").showModal();
+  $("#cancel-reset").focus();
+});
+$("#cancel-reset").addEventListener("click", () => $("#reset-dialog").close());
+$("#confirm-reset").addEventListener("click", () => {
+  $("#reset-dialog").close();
   words = makeBaseWords();
   saveWords(); renderWordList();
 });
@@ -459,6 +470,12 @@ if (SYSTEM_DARK_QUERY.addEventListener) {
   SYSTEM_DARK_QUERY.addListener(handleSystemThemeChange);
 }
 
+$("#nav-library").addEventListener("click", openManager);
+$("#nav-settings").addEventListener("click", () => $("#open-settings").click());
+$("#nav-study").addEventListener("click", () => {
+  if (session && $("#quiz-view").classList.contains("active")) $("#end-session").click();
+  else showView("setup-view");
+});
 applyTheme(themePreference, false);
 renderLibrarySummary();
 setMode("study");
