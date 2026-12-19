@@ -29,6 +29,7 @@ const SYSTEM_DARK_QUERY = window.matchMedia("(prefers-color-scheme: dark)");
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 
+let wordPage = 0;
 let words = loadWords();
 let mode = "study";
 let themePreference = loadThemePreference();
@@ -54,6 +55,7 @@ function loadWords() {
 function saveWords() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
   renderLibrarySummary();
+  renderWordPreview();
 }
 
 function loadThemePreference() {
@@ -73,7 +75,7 @@ function applyTheme(preference, save = true) {
 
   document.documentElement.dataset.theme = effectiveTheme;
   document.documentElement.style.colorScheme = effectiveTheme;
-  $("#theme-color").content = effectiveTheme === "dark" ? "#141c1a" : "#f4f5f1";
+  $("#theme-color").content = effectiveTheme === "dark" ? "#151a2b" : "#f2f4fa";
 
   $$('input[name="theme"]').forEach((input) => {
     input.checked = input.value === themePreference;
@@ -116,7 +118,7 @@ function shuffle(items) {
 function showView(id) {
   $$(".view").forEach((view) => view.classList.toggle("active", view.id === id));
   $("#page-title").textContent = id === "quiz-view" ? "Study session" : id === "result-view" ? "Session results" : "Study dashboard";
-  window.scrollTo({ top: 0, behavior: "smooth" });
+
 }
 
 function focusAnswerInput() {
@@ -327,8 +329,9 @@ function finishSession() {
 
 function openManager() {
   updateManagerStatus();
-  renderWordList();
+  wordPage = 0;
   $("#manager-dialog").showModal();
+  renderWordList();
 }
 
 function updateManagerStatus() {
@@ -343,10 +346,16 @@ function renderWordList() {
     const matchesQuery = !query || normalise(`${word.german} ${word.english}`).includes(query);
     return matchesQuery && word.category === category;
   });
-  $("#word-list").innerHTML = filtered.length ? filtered.map((word) => `
+  const pageSize = Math.max(1, Math.floor($("#word-list").clientHeight / 44));
+  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+  wordPage = Math.min(wordPage, pageCount - 1);
+  $("#word-page").textContent = `${filtered.length} words · Page ${wordPage + 1} of ${pageCount}`;
+  $("#previous-words").disabled = wordPage === 0;
+  $("#next-words").disabled = wordPage >= pageCount - 1;
+  $("#word-list").innerHTML = filtered.length ? filtered.slice(wordPage * pageSize, (wordPage + 1) * pageSize).map((word) => `
     <div class="word-row" data-id="${word.id}">
-      <span class="german">${escapeHtml(word.german)}</span>
-      <span class="english">${escapeHtml(word.english)}</span>
+      <span class="german" title="${escapeHtml(word.german)}">${escapeHtml(word.german)}</span>
+      <span class="english" title="${escapeHtml(word.english)}">${escapeHtml(word.english)}</span>
       <span class="category">${word.custom ? "custom · " : ""}${word.category}</span>
       <button class="toggle ${word.active ? "on" : ""}" data-action="toggle" type="button" aria-pressed="${word.active}" aria-label="${word.active ? "Disable" : "Enable"} ${escapeHtml(word.german)}"></button>
       <button class="delete-word" data-action="delete" type="button" aria-label="Delete ${escapeHtml(word.german)}">${word.custom ? "×" : ""}</button>
@@ -362,6 +371,7 @@ function addWord(event) {
   const german = $("#new-german").value.trim();
   const english = $("#new-english").value.trim();
   const category = $("#new-category").value;
+  wordPage = 0;
   words.unshift({
     id: `custom-${Date.now()}`,
     german,
@@ -413,7 +423,7 @@ $("#end-session").addEventListener("click", () => {
   feedbackLocked = false;
   showView("setup-view");
 });
-$("#stats-button").addEventListener("click", () => $(".stats-card").scrollIntoView({ behavior: "smooth", block: "center" }));
+$("#stats-button").addEventListener("click", () => $(".stats-card").animate([{opacity: .4}, {opacity: 1}], {duration: 300}));
 $("#new-session").addEventListener("click", () => showView("setup-view"));
 $("#open-manager").addEventListener("click", openManager);
 $("#manage-from-card").addEventListener("click", openManager);
@@ -427,8 +437,12 @@ $(".theme-options").addEventListener("change", (event) => {
   if (event.target.name === "theme") applyTheme(event.target.value);
 });
 $("#add-word-form").addEventListener("submit", addWord);
-$("#word-search").addEventListener("input", renderWordList);
+$("#word-search").addEventListener("input", () => { wordPage = 0; renderWordList(); });
+$("#previous-words").addEventListener("click", () => { wordPage--; renderWordList(); });
+$("#next-words").addEventListener("click", () => { wordPage++; renderWordList(); });
+window.addEventListener("resize", () => { if ($("#manager-dialog").open) renderWordList(); });
 $("#new-category").addEventListener("change", () => {
+  wordPage = 0;
   updateManagerStatus();
   renderWordList();
 });
@@ -479,3 +493,12 @@ $("#nav-study").addEventListener("click", () => {
 applyTheme(themePreference, false);
 renderLibrarySummary();
 setMode("study");
+
+function renderWordPreview() {
+  const container = $("#preview-words");
+  const count = Math.max(0, Math.floor(container.clientHeight / 34));
+  container.innerHTML = words.filter(word => word.active).slice(0, count).map(word =>
+    `<div class="preview-row"><strong>${escapeHtml(word.german)}</strong><span>${escapeHtml(word.english)}</span></div>`
+  ).join("");
+}
+new ResizeObserver(renderWordPreview).observe($("#preview-words"));
