@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <meta id="theme-color" name="theme-color" content="#f2f4fa">
+  <meta id="theme-color" name="theme-color" content="#f0f0f3">
   <title>LexiCore | German Study</title>
   <script>
     (() => {
@@ -19,24 +19,25 @@
       const effectiveTheme = preference === "system" ? (systemDark ? "dark" : "light") : preference;
       document.documentElement.dataset.theme = effectiveTheme;
       document.documentElement.style.colorScheme = effectiveTheme;
-      document.querySelector("#theme-color").content = effectiveTheme === "dark" ? "#151a2b" : "#f2f4fa";
+      document.querySelector("#theme-color").content = effectiveTheme === "dark" ? "#181818" : "#f0f0f3";
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
   <div class="shell">
     <aside class="sidebar" aria-label="Workspace">
-      <a class="brand" href="#" aria-label="LexiCore home"><span class="brand-mark">L.</span><span>LexiCore<small>YOUR LANGUAGE WORKSPACE</small></span></a>
+      <a class="brand" href="#" aria-label="LexiCore home"><span class="brand-mark">L.</span><span>Lexi<span class="brand-accent">Core</span><small>YOUR LANGUAGE WORKSPACE</small></span></a>
       <p class="nav-caption">WORKSPACE</p>
       <nav aria-label="Main navigation">
         <button id="nav-study" class="nav-item current" type="button"><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span> Study dashboard</button>
         <button id="nav-library" class="nav-item" type="button"><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg></span> Word library</button>
         <button id="nav-settings" class="nav-item" type="button"><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 3-1 3-3 1 1 3-2 2 2 2-1 3 3 1 1 3h6l1-3 3-1-1-3 2-2-2-2 1-3-3-1-1-3z"/><circle cx="12" cy="12" r="3"/></svg></span> Appearance</button>
       </nav>
+      <span class="header-note"><span class="saved-dot"></span> Saved in this browser</span>
       <div class="sidebar-note"><span class="eyebrow">A LITTLE, EVERY DAY</span><p>Big progress starts<br>with small sessions.</p><span>One word at a time.</span></div>
       <div class="language-card"><span class="mini-flag" aria-hidden="true"></span><div><strong>German</strong><small>English → Deutsch</small></div><span class="language-code">DE</span></div>
     </aside>
@@ -70,8 +71,8 @@
           <div class="flag-mark" aria-label="German flag"><span></span><span></span><span></span></div>
           <div>
             <p class="eyebrow">YOUR DAILY PRACTICE</p>
-            <h1>Make room for a new word.</h1>
-            <p class="hero-copy">A focused space to build your German. Choose a session and find your rhythm.</p>
+            <h1>Your German workspace</h1>
+            <p class="hero-copy">Choose your session. Practice a little, learn a little more.</p>
           </div>
         </div>
 
@@ -314,6 +315,6 @@
       <div class="reset-actions"><button id="cancel-reset" class="secondary-button" type="button">Keep my words</button><button id="confirm-reset" class="primary-button" type="button">Reset library</button></div>
     </div>
   </dialog>
-  <script src="app.js?v=10"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>

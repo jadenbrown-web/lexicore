@@ -56,6 +56,7 @@ function saveWords() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
   renderLibrarySummary();
   renderWordPreview();
+  renderCategoryExamples();
 }
 
 function loadThemePreference() {
@@ -75,7 +76,7 @@ function applyTheme(preference, save = true) {
 
   document.documentElement.dataset.theme = effectiveTheme;
   document.documentElement.style.colorScheme = effectiveTheme;
-  $("#theme-color").content = effectiveTheme === "dark" ? "#151a2b" : "#f2f4fa";
+  $("#theme-color").content = effectiveTheme === "dark" ? "#181818" : "#f0f0f3";
 
   $$('input[name="theme"]').forEach((input) => {
     input.checked = input.value === themePreference;
@@ -139,7 +140,7 @@ function renderLibrarySummary() {
   $("#category-summary").innerHTML = categories.map(([key, label]) => {
     const count = active.filter((word) => word.category === key).length;
     const width = active.length ? Math.max(3, count / active.length * 100) : 0;
-    return `<div class="category-line"><div><span>${label}</span><span>${count}</span></div><div class="bar"><span style="width:${width}%"></span></div></div>`;
+    return `<div class="category-line" data-kind="${key}"><div><span>${label}</span><span>${count}</span></div><div class="bar"><span style="width:${width}%"></span></div><div class="category-examples"></div></div>`;
   }).join("");
 }
 
@@ -502,3 +503,14 @@ function renderWordPreview() {
   ).join("");
 }
 new ResizeObserver(renderWordPreview).observe($("#preview-words"));
+
+function renderCategoryExamples() {
+  $$(".category-line").forEach(tile => {
+    const container = tile.querySelector(".category-examples");
+    const count = Math.max(0, Math.floor(container.clientHeight / 30));
+    container.innerHTML = words.filter(word => word.active && word.category === tile.dataset.kind).slice(0, count).map(word =>
+      `<div><span title="${escapeHtml(word.german)}">${escapeHtml(word.german)}</span><span title="${escapeHtml(word.english)}">${escapeHtml(word.english)}</span></div>`
+    ).join("");
+  });
+}
+new ResizeObserver(renderCategoryExamples).observe($("#category-summary"));
